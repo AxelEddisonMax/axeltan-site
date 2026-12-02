@@ -1,0 +1,242 @@
+/* ═══════════════════════════════════════════════════════════
+   theme.css — Kali terminal look + "Axel drowning" sea theme
+   Loaded AFTER the inline <style> in index.html so it overrides it.
+
+   Each page has  data-theme="sea"  (underwater, cargo boxes, bubbles,
+   falling Axel)  or  data-theme="kali"  (pure terminal look).
+   Change that attribute on any  <div class="page">  to switch its theme.
+   ═══════════════════════════════════════════════════════════ */
+
+:root {
+  --kali: #367bf0;
+  --term: #3ddc84;
+  --warn: #ffbd2e;
+  --ink: #04090f;
+  --glass: rgba(6, 14, 22, 0.78);
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-sink: cubic-bezier(.22, 1.35, .4, 1);
+}
+
+html { scroll-behavior: auto; }
+body { background: #03080d; overflow-x: hidden; }
+::selection { background: var(--kali); color: #fff; }
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: #04090f; }
+::-webkit-scrollbar-thumb { background: #1b2a44; border-radius: 6px; }
+::-webkit-scrollbar-thumb:hover { background: var(--kali); }
+
+.page { position: relative; z-index: 2; }
+/* your original CSS made #page-home stay visible on every tab; this keeps it hidden unless active */
+#page-home:not(.active) { display: none !important; }
+
+/* ───────── page backdrop: kali grid / sea ───────── */
+#kaliBg {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; transition: opacity .6s;
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(54, 123, 240, .20), transparent 55%),
+    linear-gradient(rgba(54, 123, 240, .055) 1px, transparent 1px) 0 0 / 46px 46px,
+    linear-gradient(90deg, rgba(54, 123, 240, .055) 1px, transparent 1px) 0 0 / 46px 46px,
+    #04090f;
+}
+body::after { /* scanlines + vignette */
+  content: ""; position: fixed; inset: 0; z-index: 3; pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .018) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, .55) 100%);
+}
+body.is-sea #kaliBg { opacity: 0; }
+
+#sea {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity .8s;
+  background: linear-gradient(180deg, var(--s1, #0b5a7a) 0%, var(--s2, #04283a) 55%, var(--s3, #010a12) 100%);
+}
+body.is-sea #sea { opacity: 1; }
+#sea .rays {
+  position: absolute; inset: -10% -20% 20% -20%;
+  background: repeating-linear-gradient(104deg, rgba(150, 230, 255, .13) 0 38px, transparent 38px 150px);
+  -webkit-mask-image: linear-gradient(#000, transparent 75%); mask-image: linear-gradient(#000, transparent 75%);
+  opacity: calc(1 - var(--p, 0) * 1.25); animation: raySway 11s ease-in-out infinite alternate;
+}
+#sea .rays.b { background: repeating-linear-gradient(98deg, rgba(150, 230, 255, .09) 0 70px, transparent 70px 230px); animation-duration: 15s; animation-direction: alternate-reverse; }
+#sea .murk { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 120%, rgba(0, 0, 0, .75), transparent 65%); opacity: calc(.25 + var(--p, 0) * .75); }
+@keyframes raySway { from { transform: translateX(-3%) skewX(-3deg); } to { transform: translateX(3%) skewX(3deg); } }
+
+#bubbles { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .8s; }
+body.is-sea #bubbles { opacity: 1; }
+
+/* water surface that scrolls away at the top of sea pages */
+#waterline {
+  position: absolute; left: 0; right: 0; top: 0; height: 120px; z-index: 1; pointer-events: none; display: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='24' viewBox='0 0 240 24'%3E%3Cpath d='M0 12 Q30 0 60 12 T120 12 T180 12 T240 12 V24 H0Z' fill='%23bfeeff' fill-opacity='.16'/%3E%3C/svg%3E") repeat-x 0 56px / 240px 24px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='24' viewBox='0 0 160 24'%3E%3Cpath d='M0 12 Q20 2 40 12 T80 12 T120 12 T160 12 V24 H0Z' fill='%23ffffff' fill-opacity='.10'/%3E%3C/svg%3E") repeat-x 0 62px / 160px 24px;
+  animation: waves 9s linear infinite;
+}
+body.is-sea #waterline { display: block; }
+@keyframes waves { to { background-position: 240px 56px, -160px 62px; } }
+
+/* depth gauge (left edge, sea pages) */
+#depth {
+  position: fixed; left: 14px; top: 50%; transform: translateY(-50%); z-index: 6; pointer-events: none;
+  display: none; flex-direction: column; align-items: center; gap: 8px;
+  font: 10px/1 var(--mono); letter-spacing: .08em; color: rgba(190, 235, 255, .75);
+}
+body.is-sea #depth { display: flex; }
+#depth .rail { position: relative; width: 2px; height: 34vh; background: repeating-linear-gradient(180deg, rgba(190, 235, 255, .55) 0 2px, transparent 2px 12px); }
+#depth .dot { position: absolute; left: -4px; top: calc(var(--p, 0) * 100%); width: 10px; height: 10px; border-radius: 50%; background: #ffbd2e; box-shadow: 0 0 12px #ffbd2e; transform: translateY(-50%); }
+@media (max-width: 760px) { #depth { display: none !important; } }
+
+/* falling Axel */
+#axelFall { position: fixed; z-index: 5; right: 3vw; top: 0; width: clamp(96px, 15vw, 210px); pointer-events: none; will-change: transform; display: none; }
+body.is-sea #axelFall { display: block; }
+#axelFall img { width: 100%; display: block; filter: drop-shadow(0 12px 22px rgba(0, 0, 0, .55)) drop-shadow(0 0 18px rgba(77, 200, 208, .25)); transform-origin: 50% 55%; }
+#axelFall.drop img { animation: axelDrop 1.5s cubic-bezier(.5, 0, .9, .6) both; }
+#axelFall.sway img { animation: axelSway 5.5s ease-in-out infinite alternate; }
+@keyframes axelDrop { from { transform: translateY(-120vh) rotate(-70deg); } to { transform: translateY(0) rotate(0); } }
+@keyframes axelSway { from { transform: rotate(-9deg) translateY(-6px); } to { transform: rotate(9deg) translateY(8px); } }
+.splash { position: fixed; z-index: 5; width: 120px; height: 24px; border-radius: 50%; border: 2px solid rgba(220, 245, 255, .85); pointer-events: none; animation: splash .9s ease-out forwards; }
+@keyframes splash { from { transform: scale(.2); opacity: 1; } to { transform: scale(2.8); opacity: 0; } }
+@media (max-width: 760px) { #axelFall { right: -14px; width: 92px; z-index: 1; } }
+
+/* ───────── nav → kali terminal tab bar ───────── */
+nav { background: rgba(4, 9, 15, .86); border-bottom: 1px solid rgba(54, 123, 240, .35); box-shadow: 0 6px 30px rgba(0, 0, 0, .45); }
+.nav-logo { color: var(--term); text-shadow: 0 0 12px rgba(61, 220, 132, .5); }
+.nav-links button { text-transform: lowercase; }
+.nav-links button::before { content: "~/"; color: #2b3a58; margin-right: 1px; transition: color .2s; }
+.nav-links button:hover::before, .nav-links button.active::before { color: var(--kali); }
+.nav-links button.active { color: #fff; border-bottom-color: var(--kali); background: linear-gradient(0deg, rgba(54, 123, 240, .18), transparent); }
+
+/* ───────── prompt line (typed on every page) ───────── */
+.prompt-line {
+  max-width: 760px; margin: 0 auto; padding: 1.6rem 2rem 0; font: 13px/1.6 var(--mono); color: #7f93b8; white-space: pre-wrap;
+}
+.prompt-line .u { color: var(--kali); } .prompt-line .g { color: var(--term); } .prompt-line .c { color: #e8f0ff; }
+.prompt-line .caret { display: inline-block; width: 8px; height: 14px; background: var(--term); vertical-align: -2px; animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+#page-friends .prompt-line, #page-gallery .prompt-line, #page-fursona .prompt-line { padding-left: 0; padding-right: 0; }
+#page-friends .prompt-line { max-width: 960px; }
+#page-gallery .prompt-line { max-width: 860px; }
+#page-home .prompt-line { display: none; }
+
+.section-label { color: var(--term); white-space: pre; line-height: 1.55; text-transform: none; letter-spacing: .04em; font-size: 12px; }
+.section-label::before { content: "┌──(axel㉿kali)-[~]\A└─$ cat "; color: var(--kali); white-space: pre; }
+
+/* ───────── scroll reveal ───────── */
+[data-rv] { opacity: 0; will-change: transform, opacity; }
+[data-rv]:not(.rv-done) { transition: opacity .9s var(--ease-out) var(--d, 0s), transform 1s var(--ease-out) var(--d, 0s), filter .9s var(--ease-out) var(--d, 0s) !important; }
+[data-rv="sink"]:not(.rv-done) { transition: opacity .8s ease var(--d, 0s), transform 1.15s var(--ease-sink) var(--d, 0s), filter .8s ease var(--d, 0s) !important; }
+[data-rv].rv-done { will-change: auto; }
+[data-rv="up"] { transform: translateY(46px) scale(.97); filter: blur(6px); }
+[data-rv="sink"] { transform: translateY(-90px) rotate(-3deg) scale(.96); filter: blur(4px); transition-timing-function: var(--ease-sink); }
+[data-rv="side"] { transform: translateX(-50px); filter: blur(5px); }
+[data-rv].in { opacity: 1; transform: none; filter: none; }
+
+/* ═══════════ TERMINAL WINDOWS (kali pages) ═══════════ */
+.page[data-theme="kali"] :is(.stats-grid, .fursona-stats-grid, .ld-box, .about-txt-box, .yap-box, .game-card, .gallery-img) {
+  position: relative; background-color: var(--glass); border: 1px solid rgba(54, 123, 240, .35); border-radius: 8px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .5), 0 0 0 1px rgba(0, 0, 0, .6), inset 0 0 40px rgba(54, 123, 240, .04);
+  backdrop-filter: blur(10px);
+}
+.page[data-theme="kali"] :is(.stats-grid, .fursona-stats-grid, .ld-box, .about-txt-box, .yap-box) { padding-top: 38px; }
+.page[data-theme="kali"] :is(.stats-grid, .fursona-stats-grid, .ld-box, .about-txt-box, .yap-box)::before {
+  content: "axel@kali: ~"; position: absolute; left: 0; right: 0; top: 0; height: 28px; z-index: 2; padding-left: 70px; font: 11px/28px var(--mono); color: #5d7094; letter-spacing: .05em;
+  border-radius: 8px 8px 0 0; border-bottom: 1px solid rgba(54, 123, 240, .25);
+  background:
+    radial-gradient(circle at 16px 14px, #ff5f56 4.5px, transparent 5.5px), radial-gradient(circle at 34px 14px, #ffbd2e 4.5px, transparent 5.5px),
+    radial-gradient(circle at 52px 14px, #27c93f 4.5px, transparent 5.5px), linear-gradient(#111b2c, #0b1320);
+}
+.page[data-theme="kali"] .stats-grid, .page[data-theme="kali"] .fursona-stats-grid { gap: 0; background: transparent; overflow: hidden; }
+.page[data-theme="kali"] :is(.stats-grid, .fursona-stats-grid) .stat-cell { background: transparent; border-top: 1px solid rgba(54, 123, 240, .12); }
+.page[data-theme="kali"] .stat-label::before { content: "$ "; color: var(--kali); }
+.page[data-theme="kali"] .stat-val { color: var(--term); }
+.page[data-theme="kali"] .ld-box.likes::before { content: "likes.log"; } .page[data-theme="kali"] .ld-box.dislikes::before { content: "dislikes.log"; }
+.page[data-theme="kali"] .ld-box.dislikes .ld-label { color: #ff6b6b; }
+.page[data-theme="kali"] .about-txt-box::before { content: "about.txt — nano"; }
+.page[data-theme="kali"] .game-card { border-left: 3px solid var(--term); padding-left: 1rem; }
+.page[data-theme="kali"] .game-card:hover { transform: translateX(6px); border-color: var(--term); transition: transform .25s var(--ease-out), border-color .2s; }
+.page[data-theme="kali"] .trait-chip { border-radius: 4px; border-color: rgba(61, 220, 132, .45); color: var(--term); background: rgba(61, 220, 132, .07); }
+.page[data-theme="kali"] .trait-chip::before { content: "[ok] "; color: #3a5a4a; }
+.page[data-theme="kali"] .trait-chip:hover { box-shadow: 0 0 18px rgba(61, 220, 132, .35); }
+.page[data-theme="kali"] .fursona-avatar, .page[data-theme="kali"] .about-avatar { border-color: var(--kali); box-shadow: 0 0 0 4px rgba(54, 123, 240, .15), 0 0 30px rgba(54, 123, 240, .4); }
+
+/* gallery tiles */
+.page[data-theme="kali"] .gallery-grid { counter-reset: img; }
+.page[data-theme="kali"] .gallery-img { counter-increment: img; border-radius: 6px; padding: 0; }
+.page[data-theme="kali"] .gallery-img::after { content: "IMG_" counter(img, decimal-leading-zero) ".jpg"; position: absolute; left: 8px; bottom: 8px; z-index: 2; font: 10px var(--mono); color: var(--term); background: rgba(0, 0, 0, .7); padding: 3px 6px; border-radius: 3px; }
+.page[data-theme="kali"] .gallery-img:hover { border-color: var(--term); box-shadow: 0 0 26px rgba(61, 220, 132, .3); }
+.page[data-theme="kali"] .folder-btn { border-radius: 6px; background: var(--glass); border-color: rgba(54, 123, 240, .35); }
+.page[data-theme="kali"] .folder-btn.open { border-color: var(--term); color: var(--term); background: rgba(61, 220, 132, .08); }
+.page[data-theme="kali"] .gallery-title { font-family: var(--mono); font-weight: 400; letter-spacing: .02em; }
+
+/* ═══════════ CARGO CONTAINERS (sea pages) ═══════════ */
+.page[data-theme="sea"] :is(.name-card, .about-txt-box, .yap-box, .stats-grid, .game-card, .friend-card, .social-card) {
+  --bt: 22px; --bs: 10px; --cc: #b4531a;
+  position: relative; border-style: solid; border-color: transparent; border-width: var(--bt) var(--bs) var(--bs); border-radius: 3px;
+  background:
+    linear-gradient(rgba(4, 14, 22, .90), rgba(4, 14, 22, .90)) padding-box,
+    radial-gradient(circle at 15% 85%, rgba(70, 25, 0, .45), transparent 38%) border-box,
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, .30) 0 2px, rgba(255, 255, 255, .05) 2px 4px, transparent 4px 9px) border-box,
+    var(--cc) border-box;
+  background-origin: border-box;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(0, 0, 0, .4);
+  backdrop-filter: none;
+  transition: transform .35s var(--ease-out), box-shadow .35s;
+}
+.page[data-theme="sea"] :is(.name-card, .about-txt-box, .yap-box, .stats-grid, .game-card, .friend-card, .social-card)::before {
+  content: "AXEL 204 518-7  22G1"; position: absolute; left: 6px; top: calc(var(--bt) * -1 + 5px); z-index: 2;
+  font: 700 9px/1 var(--mono); letter-spacing: .14em; color: rgba(255, 255, 255, .82); text-shadow: 0 1px 0 rgba(0, 0, 0, .5); white-space: nowrap;
+}
+.page[data-theme="sea"] :is(.name-card, .about-txt-box, .yap-box, .stats-grid, .game-card, .friend-card, .social-card):hover { box-shadow: 0 24px 60px rgba(0, 0, 0, .6), 0 0 28px rgba(120, 220, 255, .25); }
+.page[data-theme="sea"] :is(.game-card, .name-card, .social-card, .friend-card):hover { transform: translateY(-6px) rotate(-.4deg); }
+/* colours + serial numbers cycle */
+.page[data-theme="sea"] :is(.name-card, .game-card, .friend-card, .social-card-wrap):nth-child(6n+1) > *, .page[data-theme="sea"] :is(.name-card, .game-card, .friend-card):nth-child(6n+1) { --cc: #b4531a; }
+.page[data-theme="sea"] :is(.name-card, .game-card, .friend-card):nth-child(6n+2), .page[data-theme="sea"] .social-card-wrap:nth-child(6n+2) .social-card { --cc: #1f7a80; }
+.page[data-theme="sea"] :is(.name-card, .game-card, .friend-card):nth-child(6n+3), .page[data-theme="sea"] .social-card-wrap:nth-child(6n+3) .social-card { --cc: #a02c2c; }
+.page[data-theme="sea"] :is(.name-card, .game-card, .friend-card):nth-child(6n+4), .page[data-theme="sea"] .social-card-wrap:nth-child(6n+4) .social-card { --cc: #25518f; }
+.page[data-theme="sea"] :is(.name-card, .game-card, .friend-card):nth-child(6n+5), .page[data-theme="sea"] .social-card-wrap:nth-child(6n+5) .social-card { --cc: #3f7d3c; }
+.page[data-theme="sea"] :is(.name-card, .game-card, .friend-card):nth-child(6n+6) { --cc: #b8860b; }
+.page[data-theme="sea"] :is(.name-card, .game-card, .friend-card):nth-child(2n)::before { content: "TAN 777 410-3  45G1"; }
+.page[data-theme="sea"] :is(.name-card, .game-card, .friend-card):nth-child(3n)::before { content: "FOX 118 902-4  22G1"; }
+.page[data-theme="sea"] .about-txt-box { --cc: #25518f; } .page[data-theme="sea"] .yap-box { --cc: #a02c2c; } .page[data-theme="sea"] .stats-grid { --cc: #1f7a80; }
+.page[data-theme="sea"] .about-txt-box::before { content: "ABOUT 001 000-1  40HC"; } .page[data-theme="sea"] .yap-box::before { content: "YAP 999 000-0  40HC"; } .page[data-theme="sea"] .stats-grid::before { content: "DATA 204 100-2  20GP"; }
+.page[data-theme="sea"] .stats-grid { gap: 0; background-color: transparent; }
+.page[data-theme="sea"] .stat-cell { background: transparent; border-top: 1px solid rgba(120, 200, 255, .1); }
+.page[data-theme="sea"] .social-card { --bt: 18px; --bs: 8px; padding: 8px 14px; } .page[data-theme="sea"] .social-card::before { font-size: 8px; top: -14px; }
+.page[data-theme="sea"] .friend-card, .page[data-theme="sea"] .game-card, .page[data-theme="sea"] .name-card { padding: .85rem; }
+.page[data-theme="sea"] .friend-photo { border-radius: 4px; }
+
+/* containers drift in the current (uses `translate` so it never fights the reveal transform) */
+@media (prefers-reduced-motion: no-preference) {
+  .page[data-theme="sea"] :is(.name-card, .game-card, .friend-card, .social-card, .about-txt-box, .yap-box, .stats-grid) { animation: bob 6s ease-in-out infinite; }
+  .page[data-theme="sea"] :is(.name-card, .game-card, .friend-card, .social-card):nth-child(2n) { animation-duration: 7.3s; animation-delay: -2s; }
+  .page[data-theme="sea"] :is(.name-card, .game-card, .friend-card, .social-card):nth-child(3n) { animation-duration: 8.1s; animation-delay: -4s; }
+}
+@keyframes bob { 0%, 100% { translate: 0 0; rotate: -.18deg; } 50% { translate: 0 -5px; rotate: .18deg; } }
+
+/* sea-page text + chips as buoys */
+.page[data-theme="sea"] .section-label { color: #9fe8ff; } .page[data-theme="sea"] .section-label::before { color: #5ec2ea; }
+.page[data-theme="sea"] .trait-chip { border-radius: 50px; }
+.page[data-theme="sea"] :is(.about-hero, .gallery-title) { text-shadow: 0 4px 30px rgba(0, 20, 40, .8); }
+.page[data-theme="sea"] .home-overlay { background: linear-gradient(180deg, rgba(3, 40, 60, .25) 0%, rgba(2, 18, 30, .6) 55%, rgba(1, 8, 14, .92) 100%); }
+.page[data-theme="sea"] .home-bg { opacity: .55; mix-blend-mode: luminosity; }
+
+/* ═══════════ hero polish ═══════════ */
+.home-name { text-shadow: 0 0 40px rgba(77, 200, 208, .35), 0 6px 40px rgba(0, 0, 0, .6); }
+.home-name .glitch { position: relative; display: inline-block; }
+.home-name .glitch::before, .home-name .glitch::after { content: attr(data-t); position: absolute; left: 0; top: 0; width: 100%; overflow: hidden; }
+.home-name .glitch::before { color: #ff2d6f; transform: translate(2px, 0); clip-path: inset(0 0 60% 0); animation: gl1 4.5s infinite steps(1); }
+.home-name .glitch::after { color: #2dd4ff; transform: translate(-2px, 0); clip-path: inset(55% 0 0 0); animation: gl2 4.5s infinite steps(1); }
+@keyframes gl1 { 0%, 92%, 100% { opacity: 0; } 93% { opacity: .9; transform: translate(3px, -1px); } 96% { opacity: .9; transform: translate(-3px, 1px); } }
+@keyframes gl2 { 0%, 94%, 100% { opacity: 0; } 95% { opacity: .9; transform: translate(-3px, 1px); } 98% { opacity: .9; transform: translate(3px, -1px); } }
+.home-avatar { box-shadow: 0 0 0 6px rgba(77, 200, 208, .12), 0 0 60px rgba(77, 200, 208, .35); animation: bob 6s ease-in-out infinite; }
+.status-pill { border-color: rgba(54, 123, 240, .4); }
+.friend-card:hover .friend-photo img, .gallery-img:hover img { transform: scale(1.08); } .friend-photo img, .gallery-img img { transition: transform .6s var(--ease-out); }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-rv] { opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important; }
+  #axelFall img, #waterline, #sea .rays { animation: none !important; }
+}
+@media (max-width: 580px) {
+  .prompt-line { padding: 1.2rem 1.25rem 0; font-size: 12px; }
+  .page[data-theme="sea"] :is(.name-card, .game-card, .friend-card, .social-card, .about-txt-box, .yap-box, .stats-grid) { --bt: 20px; --bs: 8px; }
+}

@@ -1,0 +1,116 @@
+/* ═══════════════════════════════════════════════════════════
+   fans.css — "Fans Art" alley gallery (scroll = walk forward)
+   ═══════════════════════════════════════════════════════════ */
+#page-fans { padding: 0; min-height: 0; }
+#page-fans .prompt-line {
+  position: fixed; left: 18px; top: 68px; z-index: 8; max-width: none; margin: 0; padding: 8px 14px; font-size: 12px;
+  background: rgba(4, 9, 15, .72); border: 1px solid rgba(54, 123, 240, .3); border-radius: 8px; backdrop-filter: blur(8px); display: none;
+}
+body[data-page="fans"] #page-fans:not(.past) .prompt-line { display: block; }
+
+.fans-scroll { position: relative; width: 100%; }
+.fans-stage { position: sticky; top: 56px; height: calc(100vh - 56px); overflow: hidden; background: #03050a; }
+.fans-scene { position: absolute; inset: 0; perspective: 950px; perspective-origin: 50% 44%; }
+.fans-rig { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+.alley { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
+
+/* surfaces (all are centred on their own origin, then moved in 3D by JS-set inline transforms) */
+.al-wall, .al-floor, .al-ceil, .al-end { position: absolute; pointer-events: none; backface-visibility: hidden; }
+.al-wall {
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, .55), transparent 22%, transparent 70%, rgba(0, 0, 0, .65)),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .045) 0 2px, transparent 2px 260px),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, .25) 0 2px, transparent 2px 70px),
+    radial-gradient(ellipse at 30% 60%, rgba(54, 123, 240, .10), transparent 50%),
+    linear-gradient(#161b2b, #0d111d);
+}
+.al-wall.r { background-position: 0 0, 130px 0, 0 0, 0 0, 0 0; }
+.al-floor {
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .22) 0 46px, transparent 46px 130px) 50% 0 / 8px 100% no-repeat,
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, .35) 0 2px, transparent 2px 120px),
+    radial-gradient(ellipse at 50% 50%, rgba(255, 90, 160, .10), transparent 55%),
+    linear-gradient(90deg, #05070d, #0e1322 50%, #05070d);
+}
+.al-ceil {
+  background:
+    radial-gradient(circle, #ffe2a0 0 4px, rgba(255, 190, 90, .45) 5px, transparent 22px) 50% 0 / 100% 260px repeat-y,
+    linear-gradient(90deg, #04060b, #0a0e18 50%, #04060b);
+}
+.al-end { background: radial-gradient(ellipse at 50% 55%, rgba(255, 60, 150, .22), transparent 60%), linear-gradient(#0b0f1b, #05070d); display: flex; align-items: center; justify-content: center; flex-direction: column; text-align: center; }
+.al-end .sign { font: 400 64px/1 var(--mono); color: #ff7ac8; letter-spacing: .12em; text-shadow: 0 0 8px #ff4fae, 0 0 26px #ff2d95, 0 0 60px #ff2d95; animation: flick 4s infinite; }
+.al-end .sub { margin-top: 18px; font: 14px var(--mono); color: #7fd3ff; letter-spacing: .18em; text-shadow: 0 0 12px #2d9cff; }
+.al-end .credit { margin-top: 30px; font: 12px var(--mono); color: #6b7a99; max-width: 420px; line-height: 1.7; }
+@keyframes flick { 0%, 19%, 21%, 62%, 64%, 100% { opacity: 1; } 20%, 63% { opacity: .45; } }
+
+/* neon strips along both walls */
+.al-neon { position: absolute; height: 5px; border-radius: 4px; pointer-events: none; }
+.al-neon.c { background: #5ee7ff; box-shadow: 0 0 10px #5ee7ff, 0 0 30px #1fb8ff; }
+.al-neon.p { background: #ff7ac8; box-shadow: 0 0 10px #ff7ac8, 0 0 30px #ff2d95; animation: flick 6s infinite; }
+
+/* paintings */
+.painting { position: absolute; width: 330px; height: 400px; left: -165px; top: -200px; transform-style: preserve-3d; cursor: pointer; }
+.painting .glow { position: absolute; left: -70px; right: -70px; top: -90px; bottom: -70px; background: radial-gradient(ellipse at 50% 38%, rgba(255, 214, 140, .30), transparent 62%); pointer-events: none; transform: translateZ(-1px); }
+.painting .frame {
+  position: absolute; inset: 0; background: #05070c; border: 12px solid #15171f; outline: 2px solid #4b4d5e; outline-offset: -1px;
+  box-shadow: 0 0 0 3px #07080c, 0 26px 50px rgba(0, 0, 0, .65), inset 0 0 20px rgba(0, 0, 0, .7);
+  transition: transform .35s var(--ease-out), box-shadow .35s, outline-color .3s;
+}
+.painting .frame img { width: 100%; height: 100%; object-fit: cover; display: block; user-select: none; -webkit-user-drag: none; }
+.painting:hover .frame, .painting.hot .frame { transform: translateZ(26px); outline-color: #ffd68c; box-shadow: 0 0 0 3px #07080c, 0 0 40px rgba(255, 214, 140, .45), 0 30px 60px rgba(0, 0, 0, .7); }
+.painting .lamp { position: absolute; left: 50%; top: -34px; width: 120px; height: 10px; margin-left: -60px; background: #2a2c38; border-radius: 6px; box-shadow: 0 0 22px 6px rgba(255, 214, 140, .55); }
+.painting .lamp::after { content: ""; position: absolute; left: 50%; top: -22px; width: 4px; height: 22px; margin-left: -2px; background: #2a2c38; }
+.painting .plaque {
+  position: absolute; left: 50%; bottom: -66px; width: 84%; transform: translateX(-50%); text-align: center; padding: 7px 8px;
+  font: 11px/1.4 var(--mono); color: #aebbd6; background: #0b1120; border: 1px solid #2a3b66; border-radius: 3px;
+}
+.painting .plaque b { display: block; color: #fff; font-size: 12px; }
+.painting .plaque i { color: var(--term); font-style: normal; }
+.painting .tapme { position: absolute; right: 6px; top: 6px; z-index: 3; font: 10px var(--mono); color: #06141a; background: var(--term); padding: 3px 7px; border-radius: 3px; opacity: 0; transform: translateZ(28px); transition: opacity .25s; }
+.painting:hover .tapme, .painting.hot .tapme { opacity: 1; }
+
+/* HUD */
+.fans-fog { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 46%, transparent 35%, rgba(2, 4, 9, .55) 80%, rgba(2, 4, 9, .92) 100%); }
+.fans-hud { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; padding: 8px 16px; background: rgba(4, 9, 15, .75); border: 1px solid rgba(54, 123, 240, .3); border-radius: 50px; font: 11px var(--mono); color: #8da2c8; letter-spacing: .06em; backdrop-filter: blur(8px); pointer-events: none; white-space: nowrap; }
+.fans-hud .bar { width: 120px; height: 4px; border-radius: 3px; background: #15213a; overflow: hidden; }
+.fans-hud .bar i { display: block; height: 100%; width: calc(var(--fp, 0) * 100%); background: linear-gradient(90deg, var(--kali), var(--term)); }
+.fans-hud .arrow { color: var(--term); animation: nudge 1.4s ease-in-out infinite; }
+@keyframes nudge { 50% { transform: translateY(4px); } }
+
+/* artist list (friends-list style) */
+.fans-artists { max-width: 960px; margin: 0 auto; padding: 4rem 2rem 5rem; position: relative; z-index: 2; }
+.fans-artists .section-label { margin-bottom: 1.2rem; }
+.fans-artists .friend-card { cursor: default; }
+.artist-btn { margin-top: 6px; align-self: flex-start; background: rgba(54, 123, 240, .12); border: 1px solid rgba(54, 123, 240, .5); color: #9dbcff; font: 11px var(--mono); padding: 5px 10px; border-radius: 4px; cursor: pointer; transition: all .2s; }
+.artist-btn:hover { background: var(--kali); color: #fff; }
+.friend-photo.ph { font: 700 28px var(--mono); color: #fff; }
+#page-fans .friend-card { background: var(--glass); border: 1px solid rgba(54, 123, 240, .35); border-radius: 8px; backdrop-filter: blur(10px); }
+
+/* popup card */
+.fans-modal { position: fixed; inset: 0; z-index: 400; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(2, 5, 10, .82); backdrop-filter: blur(10px); }
+.fans-modal.open { display: flex; animation: fmIn .3s ease-out; }
+@keyframes fmIn { from { opacity: 0; } }
+.fm-card { position: relative; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); width: min(900px, 100%); max-height: calc(100vh - 40px); overflow: auto; background: #070d18; border: 1px solid rgba(54, 123, 240, .5); border-radius: 12px; box-shadow: 0 40px 120px rgba(0, 0, 0, .8), 0 0 60px rgba(54, 123, 240, .18); animation: fmPop .45s var(--ease-sink); }
+@keyframes fmPop { from { transform: translateY(30px) scale(.92); opacity: 0; } }
+.fm-art { background: #02040a; display: flex; align-items: center; justify-content: center; min-height: 320px; }
+.fm-art img { width: 100%; height: 100%; max-height: calc(100vh - 40px); object-fit: contain; display: block; }
+.fm-info { padding: 26px 26px 22px; display: flex; flex-direction: column; gap: 10px; }
+.fm-tag { font: 11px var(--mono); color: #5d7094; } .fm-tag::before { content: "└─$ "; color: var(--kali); }
+.fm-title { font: 900 26px/1.15 var(--sans); color: #fff; letter-spacing: -.01em; }
+.fm-by { font: 13px var(--mono); color: #8da2c8; } .fm-by b { color: var(--term); font-weight: 400; }
+.fm-desc { font-size: 14px; line-height: 1.75; color: rgba(221, 230, 240, .85); }
+.fm-links { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 6px; }
+.fm-visit { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 6px; background: var(--kali); color: #fff; text-decoration: none; font: 600 13px var(--sans); transition: transform .2s, box-shadow .2s; }
+.fm-visit:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(54, 123, 240, .45); }
+.fm-plat { font: 11px var(--mono); color: #7f93b8; border: 1px solid #22304f; border-radius: 4px; padding: 5px 8px; }
+.fm-nav { margin-top: auto; padding-top: 14px; display: flex; align-items: center; justify-content: space-between; font: 12px var(--mono); color: #5d7094; border-top: 1px solid #14203a; }
+.fm-nav button, .fm-x { background: none; border: 1px solid #22304f; color: #9dbcff; border-radius: 5px; padding: 6px 12px; font: 12px var(--mono); cursor: pointer; transition: all .2s; }
+.fm-nav button:hover, .fm-x:hover { border-color: var(--kali); background: rgba(54, 123, 240, .15); color: #fff; }
+.fm-x { position: absolute; right: 12px; top: 12px; z-index: 3; background: rgba(2, 5, 10, .7); }
+
+@media (max-width: 760px) {
+  .fm-card { grid-template-columns: 1fr; } .fm-art { min-height: 0; max-height: 46vh; } .fm-art img { max-height: 46vh; }
+  .fans-artists { padding: 3rem 1.25rem 4rem; } .al-end .sign { font-size: 34px; }
+  .fans-hud .bar { width: 70px; } .fans-hud .hint { display: none; }
+  #page-fans .prompt-line { top: 62px; left: 8px; font-size: 11px; }
+}
